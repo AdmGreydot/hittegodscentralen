@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { initials } from "../../../lib/initials";
 import type { ConversationSummary, Message } from "../../../lib/messages";
-import { createClient } from "../../../lib/supabase/client";
 import ItemStatusControl, {
   type StatusConversation,
 } from "../../components/item-status/ItemStatusControl";
@@ -67,6 +66,9 @@ function Avatar({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
   );
 }
 
+// How often an open inbox checks for new messages.
+const POLL_MS = 15_000;
+
 export default function Messages({
   conversations,
   active,
@@ -81,18 +83,17 @@ export default function Messages({
   const router = useRouter();
   const [search, setSearch] = useState("");
 
-  // New messages arrive live: refetch the page whenever one is inserted. RLS makes sure only
-  // messages in the user's own conversations are sent here.
+  // New messages show up by themselves: refetch the page every little while, as long as the tab
+  // is in view, and right away when the visitor comes back to it.
   useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel("profile-messages")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () =>
-        router.refresh(),
-      )
-      .subscribe();
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    const timer = setInterval(refreshIfVisible, POLL_MS);
+    document.addEventListener("visibilitychange", refreshIfVisible);
     return () => {
-      supabase.removeChannel(channel);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
     };
   }, [router]);
 

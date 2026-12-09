@@ -30,8 +30,8 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   const requested = typeof query.samtale === "string" ? query.samtale : null;
 
   const [profile, conversations] = await Promise.all([
-    getOwnProfile(user.id),
-    getConversations(user.id),
+    getOwnProfile(),
+    getConversations(),
   ]);
   const name = profile?.full_name || user.fullName || user.email;
   const unread = conversations.reduce((sum, c) => sum + c.unread, 0);
@@ -45,8 +45,8 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   // On large screens the newest conversation opens by default; on phones the list shows first.
   const active = conversations.find((c) => c.id === requested) ?? conversations[0] ?? null;
   const [items, messages] = await Promise.all([
-    tab === "items" ? getMyItems(user.id) : null,
-    tab === "messages" && active ? getMessages(active.id, user.id) : null,
+    tab === "items" ? getMyItems() : null,
+    tab === "messages" && active ? getMessages(active.id) : null,
   ]);
 
   return (

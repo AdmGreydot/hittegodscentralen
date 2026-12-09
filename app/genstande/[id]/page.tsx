@@ -69,12 +69,12 @@ export default async function ItemPage({
   // The poster can mark the item as handed over, picking which conversation it went through.
   const isOwner = viewerId !== null && viewerId === item.ownerId;
   const itemConversations = isOwner
-    ? (await getConversations(viewerId))
+    ? (await getConversations())
         .filter((c) => c.itemId === item.id)
         .map((c) => ({ id: c.id, otherName: c.otherName }))
     : [];
 
-  const similar = item.category ? await getSimilarItems(item.category.id, item.id) : [];
+  const similar = item.category ? await getSimilarItems(item.id) : [];
   const place = [item.address, item.city].filter(Boolean).join(", ");
   const mapQuery =
     item.latitude != null && item.longitude != null

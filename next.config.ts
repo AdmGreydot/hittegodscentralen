@@ -1,14 +1,13 @@
 import type { NextConfig } from "next";
 
-const supabaseHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname;
-
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      // Uploaded item images in Supabase Storage.
+      // Uploaded item images in Supabase Storage. The backend gives the full URLs, so any project
+      // (test or production) works.
       {
         protocol: "https",
-        hostname: supabaseHost,
+        hostname: "*.supabase.co",
         pathname: "/storage/v1/object/public/**",
       },
       // Photos used by the test data in supabase/seed.sql.
@@ -27,10 +26,6 @@ const nextConfig: NextConfig = {
   // The page for organisations moved from /business; keep old links working.
   async redirects() {
     return [{ source: "/business", destination: "/organisationer", permanent: true }];
-  },
-  // The logo embedded in every e-mail (lib/mail.ts). Mails are sent from many routes.
-  outputFileTracingIncludes: {
-    "/**": ["./lib/assets/email-logo.png"],
   },
   experimental: {
     serverActions: {

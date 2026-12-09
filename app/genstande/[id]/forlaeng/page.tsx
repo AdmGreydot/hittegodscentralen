@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
-import { ITEM_LIFETIME_MONTHS, newExpiryDate, validExtendToken } from "../../../../lib/item-expiry";
+import { ITEM_LIFETIME_MONTHS, newExpiryDate } from "../../../../lib/item-expiry";
 import { extendItem } from "./actions";
 import { extendableItem } from "./item";
 
@@ -22,9 +22,9 @@ const longDate = new Intl.DateTimeFormat("da-DK", {
 export default async function ExtendPage({ params, searchParams }: PageProps<"/genstande/[id]/forlaeng">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const token = typeof query.token === "string" ? query.token : "";
-  const item = await extendableItem(id);
-  const valid = item !== null && validExtendToken(item.id, item.expires_at, token);
-  const expired = valid && new Date(item.expires_at) <= new Date();
+  const item = await extendableItem(id, token);
+  const valid = item !== null && item.valid;
+  const expired = valid && new Date(item.expiresAt) <= new Date();
 
   return (
     <main className="flex-1 bg-zinc-100 px-4 py-16 sm:py-20">
@@ -39,8 +39,8 @@ export default async function ExtendPage({ params, searchParams }: PageProps<"/g
               <p className="mt-4 font-medium text-brand-black">{item.title}</p>
               <p className="mt-1 text-sm text-zinc-500">
                 {expired
-                  ? `Opslaget udløb den ${longDate.format(new Date(item.expires_at))}.`
-                  : `Opslaget udløber den ${longDate.format(new Date(item.expires_at))}.`}{" "}
+                  ? `Opslaget udløb den ${longDate.format(new Date(item.expiresAt))}.`
+                  : `Opslaget udløber den ${longDate.format(new Date(item.expiresAt))}.`}{" "}
                 Forlænger du det, er det synligt til og med den{" "}
                 {longDate.format(new Date(newExpiryDate()))}.
               </p>

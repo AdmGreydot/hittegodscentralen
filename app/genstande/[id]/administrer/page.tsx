@@ -44,8 +44,8 @@ export default async function ManagePage({ params, searchParams }: PageProps<"/g
               title={item.title}
               type={item.type}
               status={item.status}
-              expiresOn={longDate.format(new Date(item.expires_at))}
-              expired={new Date(item.expires_at) <= new Date()}
+              expiresOn={longDate.format(new Date(item.expiresAt))}
+              expired={new Date(item.expiresAt) <= new Date()}
               extendedOn={longDate.format(new Date(newExpiryDate()))}
             />
           ) : (
